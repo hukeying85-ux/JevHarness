@@ -1,19 +1,22 @@
 {
-  "checked_at": "2026-11-02T01:40:12",
-  "cuda_runtime": "12.80",
-  "drives": [
-    "C:\\",
-    "F:\\"
-  ],
-  "gmx": "F:\\gromacs-2025.1-SM86\\gromacs-2025.1-SM86\\bin\\gmx.exe",
+  "checked_at": "2026-12-08T07:25:53",
+  "desk_branch": "arena/4dd6f102-0fuye",
+  "fallback_job": "20261208T072349-5ada",
+  "fallback_status": "fail",
   "gmx_gpu": "CUDA",
   "gmx_version": "2025.1",
   "host": "DESKTOP-IEUDGS5",
-  "martini_dir": "C:\\Users\\BNI\\cgmd-runs\\martini3\\martini-forcefields-main\\martini_forcefields\\regular\\v3.0.0\\gmx_files",
-  "martini_how": "cache",
-  "probe_job": "20261102T013929-5019",
-  "probe_status": "ok",
-  "probe_summary": "cgmd probe: gmx 2025.1 | python 3.12.10 | martini3 found",
-  "python": "C:\\Users\\BNI\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+  "kind_mode": "gmx",
+  "probe_job": "20261208T071821-1c9e",
+  "probe_status": "unsupported",
+  "probe_summary": "unknown kind: cgmd",
+  "python": "3.6.9",
+  "selfcheck": {
+    "checks": 18,
+    "failed": 0,
+    "passed": 15,
+    "seconds": 29.8,
+    "warnings": 3
+  },
   "workstation_online": true
 }

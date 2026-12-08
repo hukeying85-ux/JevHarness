@@ -15,14 +15,72 @@
     "state": "answered",
     "status": "ok"
   },
+  "1c51f798ab55f91d": {
+    "args": {
+      "action": "survey"
+    },
+    "job_id": "20261208T065936-9c41",
+    "kind": "files",
+    "seconds": 5.2,
+    "sent_at": "2026-12-08T06:59:37",
+    "state": "answered",
+    "status": "ok"
+  },
+  "25f4ff692218586b": {
+    "args": {},
+    "job_id": "20261208T072349-5ada",
+    "kind": "selfcheck",
+    "seconds": 31.6,
+    "sent_at": "2026-12-08T07:23:50",
+    "state": "answered",
+    "status": "fail"
+  },
+  "2f75287fe5e80f8e": {
+    "args": {
+      "argv": [
+        "mdrun",
+        "-s",
+        "cgmd_100ns_prod.tpr",
+        "-nsteps",
+        "10000",
+        "-deffnm",
+        "deskprobe",
+        "-ntmpi",
+        "1",
+        "-ntomp",
+        "12",
+        "-nb",
+        "gpu"
+      ],
+      "timeout_s": 900,
+      "workdir": "F:\\cgmd\\runs\\legacy-cgmd-100ns-20261030"
+    },
+    "job_id": "20261208T070731-afd8",
+    "kind": "gmx",
+    "seconds": 6.66,
+    "sent_at": "2026-12-08T07:07:32",
+    "state": "answered",
+    "status": "ok"
+  },
   "409cbd8b0790332f": {
     "args": {
       "timeout_s": 240
     },
-    "job_id": "20261102T020731-cadb",
+    "job_id": "20261208T064030-6f1e",
     "kind": "ping",
-    "seconds": 0.45,
-    "sent_at": "2026-11-02T02:07:32",
+    "seconds": 0.7,
+    "sent_at": "2026-12-08T06:40:33",
+    "state": "answered",
+    "status": "ok"
+  },
+  "4aee30aced73b998": {
+    "args": {
+      "ps": 100
+    },
+    "job_id": "20261208T065258-6b7f",
+    "kind": "smoke",
+    "seconds": 1.24,
+    "sent_at": "2026-12-08T06:52:59",
     "state": "answered",
     "status": "ok"
   },
@@ -31,12 +89,43 @@
       "mode": "probe",
       "timeout_s": 300
     },
-    "job_id": "20261102T013929-5019",
+    "job_id": "20261208T071821-1c9e",
     "kind": "cgmd",
-    "seconds": 3.54,
-    "sent_at": "2026-11-02T01:39:30",
+    "seconds": 0.03,
+    "sent_at": "2026-12-08T07:18:22",
     "state": "answered",
-    "status": "ok"
+    "status": "unsupported"
+  },
+  "6e89d28094ec7c55": {
+    "args": {
+      "argv": [
+        "mdrun",
+        "-s",
+        "cgmd_100ns_prod.tpr",
+        "-nsteps",
+        "100",
+        "-deffnm",
+        "deskprobe",
+        "-ntmpi",
+        "1",
+        "-ntomp",
+        "12",
+        "-nb",
+        "gpu",
+        "-pme",
+        "gpu",
+        "-bonded",
+        "gpu"
+      ],
+      "timeout_s": 600,
+      "workdir": "F:\\cgmd\\runs\\legacy-cgmd-100ns-20261030"
+    },
+    "job_id": "20261208T070238-3695",
+    "kind": "gmx",
+    "seconds": 0.94,
+    "sent_at": "2026-12-08T07:02:39",
+    "state": "answered",
+    "status": "fail"
   },
   "727d6b0c742bed86": {
     "args": {
@@ -53,6 +142,41 @@
     "state": "answered",
     "status": "ok"
   },
+  "7e0da4aa73c1b4a3": {
+    "args": {
+      "equilibration_ns": 1,
+      "install": true,
+      "name": "ylsllqr-desk",
+      "production_ns": 2,
+      "segment_ns": 1,
+      "sequence": "YLSLLQR",
+      "task_id": "ylsllqr-20261208",
+      "timeout_s": 3000
+    },
+    "job_id": "20261208T065635-8600",
+    "kind": "pipeline",
+    "seconds": 7.06,
+    "sent_at": "2026-12-08T06:56:37",
+    "state": "answered",
+    "status": "unsupported"
+  },
+  "8676d01d3ae69323": {
+    "args": {
+      "argv": [
+        "check",
+        "-s",
+        "cgmd_100ns_prod.tpr"
+      ],
+      "timeout_s": 180,
+      "workdir": "F:\\cgmd\\runs\\legacy-cgmd-100ns-20261030"
+    },
+    "job_id": "20261208T070046-e3a4",
+    "kind": "gmx",
+    "seconds": 0.16,
+    "sent_at": "2026-12-08T07:00:48",
+    "state": "answered",
+    "status": "fail"
+  },
   "cf0d914a776215bd": {
     "args": {
       "mode": "build",
@@ -66,5 +190,36 @@
     "sent_at": "2026-11-02T01:40:13",
     "state": "answered",
     "status": "ok"
+  },
+  "d6ec6dfb448cfd90": {
+    "args": {
+      "argv": [
+        "--version"
+      ],
+      "timeout_s": 120
+    },
+    "job_id": "20261208T071117-1481",
+    "kind": "gmx",
+    "seconds": 0.27,
+    "sent_at": "2026-12-08T07:11:19",
+    "state": "answered",
+    "status": "ok"
+  },
+  "f8bffb7c12c14c79": {
+    "args": {
+      "equilibration_ns": 1,
+      "maxh_hours": 0.5,
+      "name": "ylsllqr-desk",
+      "production_ns": 2,
+      "segment_ns": 1,
+      "sequence": "YLSLLQR",
+      "task_id": "ylsllqr-20261208"
+    },
+    "job_id": "20261208T065506-4ab7",
+    "kind": "pipeline",
+    "seconds": 2.86,
+    "sent_at": "2026-12-08T06:55:07",
+    "state": "answered",
+    "status": "unsupported"
   }
 }
