@@ -1,9 +1,9 @@
 # sync receipt
 
-- at: 2026-11-02T03:14:59
+- at: 2026-12-08T07:26:39
 - branch: arena/03860148-jevharness
-- head: 9e32e80
-- message: docs: HTML (real tables) version of the advisor report for Google Docs conversion
+- head: 79d3ff5
+- message: desk link re-verified 2026-12-08: ping/selfcheck/smoke/200 ps CG; agent falls back when the shared desk drops the cgmd kind
 - push: ok
 - criteria: passed
   - [PASS] require_files:results/desktop/md_*.json (1 hit(s))
