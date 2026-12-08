@@ -1,9 +1,9 @@
 # sync receipt
 
-- at: 2026-12-08T07:26:39
+- at: 2026-12-08T07:26:48
 - branch: arena/03860148-jevharness
-- head: 79d3ff5
-- message: desk link re-verified 2026-12-08: ping/selfcheck/smoke/200 ps CG; agent falls back when the shared desk drops the cgmd kind
+- head: 4e46036
+- message: results: doctor card (kind_mode gmx) + ledger after the 2026-12-08 link check
 - push: ok
 - criteria: passed
   - [PASS] require_files:results/desktop/md_*.json (1 hit(s))
