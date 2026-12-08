@@ -88,6 +88,27 @@ python3 skills/cgmd-desktop/cgmd_agent.py watch 20261102T011124-3a0d
 
 ---
 
+### 3.1 2026-12-08 复验：`cgmd` 类型没了怎么办
+
+台式机是共用机器，别的会话重新部署后 `cgmd` 可能从 `KINDS` 里消失（本次实测：
+`cgmd probe` → `unsupported: unknown kind: cgmd`）。三层兜底：
+
+| 层 | 做法 | 有没有实测 |
+|---|---|---|
+| 1 | `doctor` 检测到 unknown kind 时自动改发 `selfcheck`，卡片写 `kind_mode: gmx` | ✅ `20261208T071550-445b` |
+| 2 | 用 `gmx` 工单跑 `mdrun/grompp/editconf…`（每个构建都有），对**已存在的**体系最省事 | ✅ `20261208T070731-afd8` 200 ps @ 2880.29 ns/day |
+| 3 | `pipeline` 工单（原生 CG 建模全链） | ❌ 缺 vermouth/insane，`install:true` 也没修好（未验证根因） |
+
+```bash
+# 任意 gmx 子命令；workdir 必须在台式机的 run_root / result_root 之下
+python3 skills/cgmd-desktop/cgmd_agent.py gmx --workdir 'F:\cgmd\runs\<task>' -- \
+    mdrun -s prod.tpr -nsteps 10000 -deffnm probe -ntmpi 1 -ntomp 12 -nb gpu
+```
+
+CG 体系（reaction-field）不能加 `-pme gpu`，会被 mdrun 直接拒。
+
+---
+
 ## 4. 实测证据（2026-11-02，全部是本 skill 跑出来的）
 
 | 内容 | 工单 | 结果 |

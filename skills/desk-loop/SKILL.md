@@ -147,6 +147,27 @@ python3 skills/desk-loop/deskloop.py loop --kind cgmd --rounds 2 \
 | `criteria` | 未跑满时不通过（exit 2）、跑满且 `finished=true` 时通过（exit 0）——两个方向都验过 |
 | `gate` | `gate.py` 4 项全过；故意放进 `*.xtc` 会被拒 |
 
+### 6.1 台式机构建会漂移（2026-12-08 实测）
+
+台式机是**共用机器**，别的会话随时会重新部署它，`cgmd` 这个工单类型可能在两次轮询之间消失。
+2026-12-08 复验时：ping ✅ 0.7 s、selfcheck 15 pass / 3 warn / 0 fail、`smoke` 100 ps GPU ✅，
+但 `cgmd probe` 直接回 `unsupported: unknown kind: cgmd` —— 当前构建（`arena/4dd6f102-0fuye`）
+的 `KINDS` 只有 `ping selfcheck smoke sync gmx deskdiag deskfix shell pipeline files comic`。
+
+**所以 `doctor` 现在自带回退**：`cgmd` 报 unknown kind 时自动改发 `selfcheck`，并在卡片里写
+`kind_mode: gmx`。跑 MD 走 `gmx` 工单（每个构建都有，白名单含 `grompp/mdrun/editconf/...`）：
+
+```bash
+python3 skills/cgmd-desktop/cgmd_agent.py gmx --workdir 'F:\\cgmd\\runs\\<task>' -- \
+    mdrun -s prod.tpr -nsteps 10000 -deffnm probe -ntmpi 1 -ntomp 12 -nb gpu
+```
+
+实测（`20261208T070731-afd8`）：1309 珠 Martini 体系，10 000 步 / 200 ps，**2880.29 ns/day**，
+`CGMD_EXIT_CODE=0`。注意 `-pme gpu` 会被拒：CG 体系用 reaction-field，不走 PME。
+
+`pipeline`（原生 CG 建模→MD 全链）在本机构建上仍缺 `vermouth`/`insane`；带 `install:true`
+重发也没修好（工单 `20261208T065635-8600`，7 s 就退回，没拿到 pip 日志 → 根因**未验证**）。
+
 ---
 
 ## 7. 排障
@@ -157,7 +178,8 @@ python3 skills/desk-loop/deskloop.py loop --kind cgmd --rounds 2 \
 | 工单一直 `queued` | 台式机 `mailbox_jobs_per_poll = 1`，被别的会话占用；`status` 看 `queued`，等或重发 |
 | `wait` 超时但台式机其实跑了 | 调大 `answer_wait_s`，或 `deskloop.py wait <id>` 补等（账本里未答复工单不会重复发） |
 | `criteria` 一直 failed 但轨迹跑完 | 看 `deskloop.py criteria` 的逐条输出；通常是 `final_report.finished` 字段路径写错 |
-| 沙箱 `.git` 又回到基线 | `deskloop.py recover`（默认保 `skills/ results/ cgmd_endtoend/ README.md`） |
+| 沙箱 `.git` 又回到基线 | `deskloop.py recover`（默认保 `skills/ results/ cgmd_endtoend/ README.md`）；2026-12-08 又发生一次，一条命令复原 |
+| `unsupported: unknown kind: cgmd` | 台式机被重新部署、`cgmd` 类型没了 → 改用 `gmx` 工单或 `pipeline`；`doctor` 已自动回退到 `selfcheck` |
 
 ---
 

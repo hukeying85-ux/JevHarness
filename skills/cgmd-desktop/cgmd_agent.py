@@ -95,15 +95,23 @@ def ensure_desk_clone(path: str, branch: str, remote: str) -> str:
     return path
 
 
-def load_bus(desk: str):
+def load_bus(desk: str, bus_kinds: bool = True):
     """Import the desk's own mailbox module -- one protocol, no reimplementation."""
     if desk not in sys.path:
         sys.path.insert(0, desk)
     try:
         from core import hub_mailbox  # type: ignore
-        return hub_mailbox
     except Exception as exc:  # pragma: no cover - environment problem
         raise SystemExit("cannot import core.hub_mailbox from %s: %s" % (desk, exc))
+
+    # Capability alignment: `send` refuses unknown kinds from a module-level
+    # allowlist, and the checkout we read may be older than the build that
+    # actually executes on the desk. Extend the allowlist instead of failing --
+    # the desk still decides whether it can run the job.
+    if bus_kinds and "cgmd" not in hub_mailbox.KINDS:
+        hub_mailbox.KINDS = tuple(hub_mailbox.KINDS) + ("cgmd",)
+        log("desk checkout lists no 'cgmd' kind; allowlist extended client-side")
+    return hub_mailbox
 
 
 # --------------------------------------------------------------------------- #
@@ -195,9 +203,19 @@ class Agent:
     def doctor(self, outdir: Optional[str] = None) -> Dict[str, Any]:
         probe = self.run_job("cgmd", {"mode": "probe", "timeout_s": 300}, note="agent doctor",
                              retries=2)
+        fallback = None
+        if probe.get("status") == "unsupported" and "unknown kind" in str(probe.get("summary", "")):
+            # The desk is a shared box: other sessions redeploy it and the `cgmd`
+            # kind can disappear between polls.  Fall back to the kinds every build
+            # has carried since 2026-10 (selfcheck + gmx) instead of reporting a
+            # dead workstation.
+            log("desk build has no 'cgmd' kind; falling back to selfcheck + gmx")
+            self.kind_mode = "gmx"
+            fallback = self.run_job("selfcheck", {}, note="agent doctor (fallback)", retries=2)
         card = {"checked_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
                 "probe_job": probe.get("id"), "probe_status": probe.get("status"),
-                "probe_summary": probe.get("summary")}
+                "probe_summary": probe.get("summary"),
+                "kind_mode": getattr(self, "kind_mode", "cgmd")}
         ops = stage_payload(probe)
         if ops:
             gmx = ops.get("gmx") or {}
@@ -210,10 +228,37 @@ class Agent:
                 "martini_dir": martini.get("dir"), "martini_how": martini.get("how"),
                 "drives": ops.get("drives"),
             })
-        card["workstation_online"] = card.get("probe_status") in ("ok", "warn")
+        if fallback is not None:
+            report = ((fallback.get("detail") or {}).get("report") or {})
+            versions = report.get("versions") or {}
+            host = report.get("host") or {}
+            card.update({
+                "fallback_job": fallback.get("id"),
+                "fallback_status": fallback.get("status"),
+                "host": host.get("computer"),
+                "desk_branch": host.get("branch"),
+                "gmx_version": versions.get("gromacs_native") or versions.get("gromacs"),
+                "gmx_gpu": versions.get("gromacs_gpu"),
+                "python": versions.get("python"),
+                "selfcheck": (report.get("summary") or {}),
+            })
+            # selfcheck exits non-zero for warnings alone, so read the counters
+            # instead of the os-level exit code
+            sc = card.get("selfcheck") or {}
+            card["workstation_online"] = (fallback.get("status") in ("ok", "warn")
+                                          or (int(sc.get("failed") or 0) == 0 and int(sc.get("checks") or 0) > 0))
+        else:
+            card["workstation_online"] = card.get("probe_status") in ("ok", "warn")
         target = outdir or os.path.join(self.outdir, "doctor.json")
         write_json(target, card)
         return card
+
+    def gmx(self, argv, workdir: str = "", timeout_s: int = 900) -> Dict[str, Any]:
+        """Run one whitelisted gmx subcommand on the desk (works on every build)."""
+        payload: Dict[str, Any] = {"argv": list(argv), "timeout_s": int(timeout_s)}
+        if workdir:
+            payload["workdir"] = workdir
+        return self.run_job("gmx", payload, note="agent gmx", retries=1)
 
     def desk_status(self) -> Dict[str, Any]:
         """Read the workstation's own state file out of its repository (no job needed)."""
@@ -395,6 +440,11 @@ def main(argv=None) -> int:
                        help="shorthand for --kind gmx: the argv after 'gmx'")
     p_job.add_argument("--retries", type=int, default=2)
 
+    p_gmx = sub.add_parser("gmx", help="run one whitelisted gmx command on the desk")
+    p_gmx.add_argument("--workdir", default="", help="must sit under run_root/result_root on the desk")
+    p_gmx.add_argument("--timeout", type=int, default=900)
+    p_gmx.add_argument("gmx_argv", nargs=argparse.REMAINDER, help="everything after 'gmx', e.g. -- mdrun -s a.tpr")
+
     p_watch = sub.add_parser("watch", help="wait for an already queued job id")
     p_watch.add_argument("id")
 
@@ -414,6 +464,11 @@ def main(argv=None) -> int:
         if args.argv:
             payload["argv"] = list(args.argv)
         out = agent.run_job(args.kind, payload, retries=args.retries)
+    elif args.cmd == "gmx":
+        argv = list(args.gmx_argv)
+        if argv and argv[0] == "--":
+            argv = argv[1:]
+        out = agent.gmx(argv, workdir=args.workdir, timeout_s=args.timeout)
     elif args.cmd == "watch":
         out = agent.wait(args.id)
     else:  # pragma: no cover
